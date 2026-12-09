@@ -1,0 +1,251 @@
+\documentclass[11pt]{article}
+
+% Change "review" to "final" to generate the final (sometimes called camera-ready) version.
+% Change to "preprint" to generate a non-anonymous version with page numbers.
+\usepackage[]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+
+% For proper rendering and hyphenation of words containing Latin characters (including in bib files)
+\usepackage[T1]{fontenc}
+
+% This assumes your files are encoded as UTF8
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{booktabs}
+
+% Placeholder for values still to be filled in. Remove before submitting.
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{Group 21 Final Report:\\Instrument Cataloguer}
+
+\author{Emre Bozkurt, Thanihan Parasutharan, Yashasvi Seth \\
+  \texttt{\{bozkurte,parasutt,sethy\}@mcmaster.ca} }
+
+\begin{document}
+\maketitle
+
+%=====================================================================
+\section{Introduction}
+
+Musicians, producers, and archivists work with large collections of recorded audio that are often poorly labelled. Sample libraries can contain thousands of unnamed or inconsistently named clips, and searching recordings by instrument usually depends on someone having tagged them by hand. A model that identifies the instrument from the sound alone would allow these collections to be tagged and searched automatically, and it is a first step towards recognizing instruments within full pieces of music.
+
+We built a program that catalogues orchestral instruments from their waveform. This is a single-label, multi-class classification task with 19 classes, one per brass, woodwind, and string instrument, where each clip is one note by one instrument from the Philharmonia Orchestra sound sample library \citep{philharmonia_samples}. The raw waveform is converted with a short-time Fourier transform into a time--frequency representation, from which we either build hand-crafted features for a support vector machine (SVM) baseline or compute log-mel spectrograms for a small convolutional neural network (CNN), which is the main model of the project.
+
+The task is challenging for five reasons, each of which shaped our evaluation. (1)~\emph{Pitch as a shortcut:} low instruments such as the tuba, contrabassoon, and double bass can be partly identified by register alone, so a model can score well without learning timbre. (2)~\emph{Similar timbres:} instruments in the same family, such as viola and violin, sound very alike. (3)~\emph{Class imbalance:} classes range from 74 clips (banjo) to 1,501 (violin). (4)~\emph{Misleading evaluation:} the dataset contains near-identical recordings of the same note at different dynamics and durations, so a random train/test split overstates performance. (5)~\emph{Clean recordings:} the studio samples may not transfer to noisier real-world audio.
+
+\paragraph{Contributions.} We compare a majority-class baseline, a pitch-only baseline, an RBF SVM on hand-crafted features, and a four-block log-mel CNN, all on the same split that keeps every (instrument, pitch) pair in a single partition. The CNN reaches \todo{F1}\% test macro-F1, against \todo{F1}\% for the tuned SVM and \todo{F1}\% for a classifier that sees only the pitch. We ablate the CNN's class weighting, SpecAugment, and clip length, measure how much a random split inflates its score, test it on a pitch range shared by most instruments, and add noise to the test audio, where we find that \todo{noise summary}. A detailed error analysis shows that \todo{error summary}.
+
+%=====================================================================
+\section{Related Work}
+
+\paragraph{Isolated-note recognition.} Early instrument recognition work focused on isolated notes, as in our task, using hand-crafted features. \citet{eronen2000musical} combined cepstral coefficients with temporal features describing a note's attack and decay, and \citet{herrera2003automatic} surveyed spectral and temporal features with classifiers such as $k$-nearest neighbours, decision trees, and SVMs \citep{cortes1995svm}, which were among the strongest. These works motivate our SVM baseline and its feature set. Two existing solutions use the Philharmonia dataset itself. \citet{mahanta2021deep} trained a fully connected network on MFCCs and reported 97\% accuracy, but on a random 80/20 split, which leaks near-duplicate notes into the test set. \citet{siebert2016robustness} found that hand-crafted descriptors with $k$-nearest neighbours and SVMs do well on Philharmonia but noticeably worse on a different recording set, a warning that high scores on clean single notes do not transfer.
+
+\paragraph{Deep learning on spectrograms.} More recent work uses larger datasets and deep learning. NSynth \citep{engel2017nsynth} contains over 300,000 notes labelled by instrument family, and IRMAS \citep{bosch2012irmas} targets predominant instrument recognition in polyphonic music, where \citet{han2017deep} showed that a CNN on mel spectrograms outperforms feature-based approaches. This motivates our log-mel CNN. \citet{salamon2017augmentation} showed that a small spectrogram CNN only beats feature-based methods on a limited dataset once it is trained with audio augmentation such as added background noise, and SpecAugment \citep{park2019specaugment} masks frequency bands and time steps of the spectrogram itself. PANNs \citep{kong2020panns}, CNNs pretrained on large-scale audio data, were our fallback if the small CNN underperformed.
+
+\paragraph{What changed our direction.} Three papers we read after the progress report shaped the final experiments. \citet{sturm2014horse} argues that a music classifier can reach high accuracy by exploiting a confound in the data rather than the concept it is meant to learn, calling such a system a ``horse'', and proposes testing systems with controlled interventions. In our task the obvious confound is pitch, so we added a pitch-only baseline that sees nothing but the note's MIDI number, an evaluation restricted to the pitch range that nearly all instruments share, and a breakdown of accuracy by octave. \citet{lostanlen2016spiral} make the same point from the modelling side: pitch and timbre are entangled in the spectrogram, and a CNN must become roughly invariant to pitch to recognize instruments across their range, which is what our grouped split forces it to do on unseen notes. Finally, \citet{kaufman2011leakage} describe how information leaking from training to test data inflates results, which made us measure the CNN on a random split as well, so we can quantify the leakage for both models rather than only for the SVM. For comparing the SVM and CNN on the same test clips we use McNemar's test, following \citet{dietterich1998tests}.
+
+%=====================================================================
+\section{Dataset}
+
+We use the Philharmonia Orchestra sound sample library \citep{philharmonia_samples}, distributed as MP3 files whose names record the instrument, pitch, duration, dynamic, and articulation (e.g., \texttt{flute\_A4\_025\_forte\_normal.mp3}). The instrument serves as our label, and the other fields let us analyse errors by pitch, dynamic, duration, and articulation without manual annotation. We use the brass, string, and woodwind sections (Table~\ref{tab:dataset}), leaving out percussion because those instruments have few recordings each.
+
+Our proposal counted 14,226 clips, but the cor anglais folder contains every recording twice, also under its alternate name \texttt{english-horn}. We remove these 691 byte-identical duplicates, plus four more found by hashing every file, so that copies of a recording cannot appear in both training and test. One viola file could not be decoded, which leaves 13,530 clips. Most are single notes of 0.25 to 1.5 seconds, with some longer sustained notes (7\%) and short phrases (8\%), dynamics from pianissimo to fortissimo, and 84\% in the standard articulation (\texttt{normal} or \texttt{arco-normal}); the rest are trills, tremolo, pizzicato, mutes, harmonics, and similar techniques. The classes are highly imbalanced: violin has about twenty times as many clips as banjo, and the three plucked strings make up less than 2\% of the data.
+
+\paragraph{Preprocessing.} Each MP3 is decoded, converted to mono, resampled to 16\,kHz, trimmed of leading and trailing silence (anything 40\,dB below the peak), and zero-padded or cropped to 2 seconds. 18\% of clips are longer than 2 seconds after trimming and are cropped, which keeps the attack and the start of the sustain. We cache the preprocessed waveforms once, so the SVM features, the CNN's spectrograms, and the noisy test sets are all computed from exactly the same audio.
+
+\paragraph{Changes since the progress report.} The dataset itself did not change. The only change is that the CNN reads the cached waveforms rather than precomputed features, which lets us add noise to the audio during training and testing. We checked that the SVM features computed from the cache match the original ones (mean relative difference 0.4\%).
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{lrl}
+    \hline
+    \textbf{Instrument} & \textbf{Clips} & \textbf{Pitch range} \\
+    \hline
+    \multicolumn{3}{l}{\textit{Brass}} \\
+    French horn    & 652   & A$\sharp$1--F5 \\
+    Trombone       & 831   & E2--F6 \\
+    Trumpet        & 485   & E2--E6 \\
+    Tuba           & 972   & A$\sharp$0--F4 \\
+    \hline
+    \multicolumn{3}{l}{\textit{Woodwind}} \\
+    Bass clarinet  & 944   & C2--C6 \\
+    Bassoon        & 720   & A$\sharp$1--G5 \\
+    Clarinet       & 846   & D3--C7 \\
+    Contrabassoon  & 710   & A$\sharp$0--D4 \\
+    Cor anglais    & 691   & E3--B5 \\
+    Flute          & 878   & C4--F7 \\
+    Oboe           & 595   & A$\sharp$3--A$\sharp$6 \\
+    Saxophone      & 732   & D3--G6 \\
+    \hline
+    \multicolumn{3}{l}{\textit{Strings}} \\
+    Banjo          & 74    & C3--E6 \\
+    Cello          & 889   & C2--C7 \\
+    Double bass    & 852   & C1--G4 \\
+    Guitar         & 106   & E2--E6 \\
+    Mandolin       & 80    & G3--A6 \\
+    Viola          & 972   & C3--F$\sharp$7 \\
+    Violin         & 1,501 & G3--E8 \\
+    \hline
+    \textbf{Total} & \textbf{13,530} & \\
+    \hline
+  \end{tabular}
+  \caption{\label{tab:dataset}
+    Number of clips and pitch range for each instrument, after removing duplicate recordings and one unreadable file.
+  }
+\end{table}
+
+%=====================================================================
+\section{Features and Inputs}
+\label{sec:features}
+
+Both models start from the same short-time Fourier transform. We map its power spectrum onto the mel scale, which approximates human pitch perception by spacing frequency bands more finely at low frequencies, and take the logarithm, giving a log-mel spectrogram.
+
+\paragraph{Hand-crafted features for the SVM.} The SVM needs a fixed-length input, so we summarize each frame-level feature by its mean and standard deviation over time. Following \citet{eronen2000musical} and \citet{herrera2003automatic}, we use MFCCs, which describe the overall shape of the spectrum and are the main indicator of timbre; spectral centroid and rolloff, which measure brightness; spectral flatness and zero-crossing rate, which measure noisiness; and attack time, the time the energy envelope takes to reach its peak. With 20 MFCCs this gives 49 dimensions, which we standardize using training set statistics.
+
+\paragraph{Feature selection.} Instead of automatic feature selection, we measured each feature's contribution by ablation on the validation set at the progress report stage. MFCCs dominated (macro-F1 fell from 90.8\% to 55.9\% without them), every other feature added under one point, and keeping only the first 10 MFCCs raised validation macro-F1 to 93.9\%. Our explanation is that the higher coefficients describe fine harmonic detail that depends on the note being played, which hurts generalization to the unseen pitches of the grouped split. For the final model we therefore re-tuned the SVM on 10 MFCCs (29 dimensions). We also tried adding the standard deviations of first- and second-order MFCC deltas, which describe how the spectral shape changes during the note, such as vibrato and the attack transient (49 dimensions).
+
+\paragraph{CNN input.} The CNN takes the log-mel spectrogram directly as a single-channel image and learns its own features end-to-end. We use a 1024-sample (64\,ms) Hann window, a 256-sample (16\,ms) hop, and 64 mel bands from 30\,Hz to 8\,kHz, so a 2-second clip becomes a $64 \times 126$ image. We take $\log(x + 10^{-6})$ of the mel energies and standardize with a single mean and standard deviation computed on the training set, which preserves the relative levels of the frequency bands. The spectrogram is computed inside the network from the waveform (with \texttt{torch.stft} and librosa's mel filterbank), so augmentation and noise can be applied to the audio itself.
+
+\paragraph{Augmentation.} To reduce overfitting we apply SpecAugment-style masking \citep{park2019specaugment} during training: two frequency masks of up to 8 mel bands and two time masks of up to 16 frames (8 for 1-second clips), set to the training mean. In a separate model, motivated by \citet{salamon2017augmentation} and our noise test, we also add white Gaussian noise to half of the training batches at a random signal-to-noise ratio (SNR) between 0 and 40\,dB.
+
+\paragraph{How we varied the inputs.} Across experiments we vary the number of MFCCs and the use of delta features for the SVM, the clip length given to the CNN (2 seconds or the first 1 second), and the augmentations. A pitch-only baseline receives only the note's MIDI number, taken from the file name, as a single feature.
+
+\paragraph{Validating librosa.} Our progress-report TA asked whether librosa's features are trustworthy. They involve no learned models, only deterministic signal processing \citep{mcfee2015librosa}, so the risk is in the parameters. We checked them on synthetic signals with known answers. For pure sines at 220, 440, 1000, and 3000\,Hz, the spectral centroid is \todo{x}, the rolloff \todo{x}, and the zero-crossing rate \todo{x}. For white noise, the centroid is \todo{x}\,Hz (expected 4\,kHz) and the zero-crossing rate \todo{x} (expected 0.5). The flatness of white noise is \todo{x}, not the value near 1 we predicted in the progress report: librosa measures flatness on the power spectrum, whose bins for white noise follow an exponential distribution, so the ratio of geometric to arithmetic mean is $e^{-\gamma} \approx 0.56$, where $\gamma$ is Euler's constant. Attack time on synthetic ramps rising over 50, 100, 300 and 600\,ms is measured as \todo{x}, confirming the 32\,ms resolution. librosa's MFCCs match an independent discrete cosine transform of its log-mel spectrogram \todo{x} and correlate \todo{x} with torchaudio's.
+
+%=====================================================================
+\section{Implementation}
+
+We implement five models with librosa, scikit-learn, and PyTorch: a majority-class baseline, a pitch-only baseline, an SVM, a CNN, and an ensemble of the SVM and CNN.
+
+\paragraph{Baselines.} The majority baseline always predicts violin. The pitch-only baseline is an RBF SVM whose only input is the note's MIDI number, tuned on the validation set like the main SVM. It measures how far register alone can go, which is the shortcut we want the other models not to rely on.
+
+\paragraph{SVM.} We use an RBF kernel $k(\mathbf{x}, \mathbf{x}') = \exp(-\gamma \lVert \mathbf{x} - \mathbf{x}' \rVert^2)$ and minimize the class-weighted soft-margin hinge loss
+\begin{equation}
+  \frac{1}{2}\lVert \mathbf{w} \rVert^2 + C \sum_{i=1}^{N} w_{y_i} \max\left(0,\, 1 - t_i f(\mathbf{x}_i)\right),
+\end{equation}
+where $t_i \in \{-1, +1\}$ is the binary label and $w_{y_i}$ is inversely proportional to the frequency of class $y_i$, so errors on rare instruments cost more. scikit-learn solves this in its dual form, handling the 19 classes one-vs-one. We grid search $C \in \{0.1, 1, 10, 100\}$ and $\gamma \in \{10^{-3}, 10^{-2}, 10^{-1}, 1/d\}$, where $d$ is the feature dimension, selecting by validation macro-F1. With 10 MFCCs this selected \todo{C, gamma}. For the ensemble we also fit Platt scaling \citep{platt1999probabilistic}, which turns the SVM's decision values into class probabilities.
+
+\paragraph{CNN.} Our main model has four convolutional blocks (Table~\ref{tab:cnn}), each a $3 \times 3$ convolution, batch normalization \citep{ioffe2015batchnorm}, ReLU, and $2 \times 2$ max pooling, which halves both the frequency and time resolution. Global average pooling then makes the network independent of clip length, and dropout and a linear layer produce 19 class scores, 393,203 parameters in total. We train it with the class-weighted cross-entropy loss
+\begin{equation}
+  \mathcal{L} = -\frac{1}{N} \sum_{i=1}^{N} w_{y_i} \log \hat{p}_{i, y_i},
+  \qquad
+  w_c = \frac{N_{\text{train}}}{C \cdot N_c},
+\end{equation}
+where $\hat{p}_{i,c}$ is the softmax output, $C = 19$, and $N_c$ is the number of training clips in class $c$, so banjo's weight is about 9.6 and violin's 0.47. We optimize with Adam \citep{kingma2015adam} (learning rate $10^{-3}$, batch size 64), halve the learning rate when validation macro-F1 has not improved for 3 epochs, and stop early once it has not improved for 8 epochs (at most 40 epochs), keeping the weights of the best epoch.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{lrr}
+    \hline
+    \textbf{Layer} & \textbf{Output shape} & \textbf{Params} \\
+    \hline
+    Log-mel spectrogram & $1 \times 64 \times 126$ & 0 \\
+    Conv block 1 & $32 \times 32 \times 63$ & 352 \\
+    Conv block 2 & $64 \times 16 \times 31$ & 18,560 \\
+    Conv block 3 & $128 \times 8 \times 15$ & 73,984 \\
+    Conv block 4 & $256 \times 4 \times 7$ & 295,424 \\
+    Global average pooling & 256 & 0 \\
+    Dropout ($p = 0.3$) + linear & 19 & 4,883 \\
+    \hline
+  \end{tabular}
+  \caption{\label{tab:cnn}
+    CNN architecture for a 2-second clip. Each conv block is a $3 \times 3$ convolution without bias, batch normalization, ReLU, and $2 \times 2$ max pooling.
+  }
+\end{table}
+
+\paragraph{Ensemble.} Since the SVM and CNN use different inputs, their errors may differ. We average their predicted probabilities, $\hat{\mathbf{p}} = w\,\hat{\mathbf{p}}_{\text{CNN}} + (1-w)\,\hat{\mathbf{p}}_{\text{SVM}}$, choosing $w \in \{0, 0.25, 0.5, 0.75, 1\}$ on the validation set.
+
+\paragraph{Implementation details.} Feature extraction and waveform decoding take under a minute on a 22-thread laptop CPU. We had no GPU, so we trained the CNN on the CPU: one epoch takes about \todo{time}, and a full run \todo{time}. We ran four configurations in parallel with five threads each. All random seeds are fixed, and every model is evaluated on the same cached audio and the same split. Our main practical problems were the duplicate recordings, found only because we hash every file before splitting, one undecodable file, and a subtle preprocessing mismatch: our first waveform cache stored 16-bit integers, which changed the spectral centroid and rolloff of quiet note tails by up to 5\%, so we switched to 16-bit floats.
+
+%=====================================================================
+\section{Evaluation}
+\label{sec:results}
+
+\paragraph{Splits.} As in the progress report, we use a grouped split: all clips of a given (instrument, pitch) pair go into the same split, so the same note at different dynamics, durations, or articulations never appears in both training and test. The 13,530 clips form 845 such groups of about 16 clips each. We use stratified group $k$-fold with seven folds, taking one fold for test, one for validation, and five for training, which gives 9,658 training (71.4\%), 1,932 validation (14.3\%), and 1,940 test clips (14.3\%). Stratification keeps the label distribution of every split within one percentage point of the full dataset; for example, violin is 11.1\%, 11.1\%, and 11.0\% of the three splits, and banjo has 53, 11, and 10 clips. To measure how much a naive split overstates performance, we also train both models on a random clip-level split of the same proportions, as used by \citet{mahanta2021deep}. Hyperparameters, features, ensemble weights, and the CNN's stopping epoch are chosen on the validation set, and the test set is used once per model. We use a fixed split rather than cross-validation so that the CNN, which takes \todo{time} to train on our CPU, is evaluated on exactly the same data as the baselines; to estimate its variance we instead train it with three random seeds.
+
+\paragraph{Metrics.} We report macro-F1 as our main metric and balanced accuracy (mean per-class recall), since the dataset is imbalanced, plus accuracy for reference. We also analyse each class individually with per-class F1 and confusion matrices, since a large class such as violin could inflate overall accuracy. To check whether the CNN's improvement over the SVM is more than chance, we apply McNemar's test to the test clips that exactly one of the two models gets wrong \citep{dietterich1998tests}.
+
+\paragraph{Were the metrics adequate?} Mostly, yes. Macro-F1 and balanced accuracy separated the models exactly where accuracy would have hidden differences, most clearly for the majority baseline (11\% accuracy but 1\% macro-F1) and the CNN without class weights (\todo{x}). However, two limitations became clear. First, with only 10--15 test clips for each plucked string, one clip changes that class's F1 by several points, so per-class differences for banjo, guitar, and mandolin are noisy. Second, a single aggregate score cannot reveal the pitch shortcut, since a model that recognizes low instruments by register still earns full credit for them. This is why we added the pitch-only baseline and the overlap-range evaluation in Section~\ref{sec:errors}.
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{lrrr}
+    \hline
+    \textbf{Model} & \textbf{Acc.} & \textbf{Bal. acc.} & \textbf{Macro-F1} \\
+    \hline
+    Majority class          & \todo{} & \todo{} & \todo{} \\
+    Pitch only (SVM)        & \todo{} & \todo{} & \todo{} \\
+    SVM, 20 MFCCs           & \todo{} & \todo{} & \todo{} \\
+    SVM, 10 MFCCs           & \todo{} & \todo{} & \todo{} \\
+    SVM, 10 MFCCs + deltas  & \todo{} & \todo{} & \todo{} \\
+    CNN                     & \todo{} & \todo{} & \todo{} \\
+    \quad mean $\pm$ sd, 3 seeds & \todo{} & \todo{} & \todo{} \\
+    SVM + CNN ensemble      & \todo{} & \todo{} & \todo{} \\
+    \hline
+    \multicolumn{4}{l}{\textit{Random clip-level split (leaky)}} \\
+    SVM, 20 MFCCs           & 98.6 & 98.6 & 98.7 \\
+    CNN                     & \todo{} & \todo{} & \todo{} \\
+    \hline
+  \end{tabular}
+  \caption{\label{tab:results}
+    Test set results (\%). Unless noted, models use the grouped split, which keeps all clips of an instrument and pitch in the same split.
+  }
+\end{table}
+
+\paragraph{Results.} Table~\ref{tab:results} summarizes the test results. \todo{results paragraph}
+
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{lrrr}
+    \hline
+    \textbf{CNN variant} & \textbf{Val.} & \textbf{Test} & \textbf{Epoch} \\
+    \hline
+    Full model                 & \todo{} & \todo{} & \todo{} \\
+    \quad without class weights & \todo{} & \todo{} & \todo{} \\
+    \quad without SpecAugment   & \todo{} & \todo{} & \todo{} \\
+    \quad first 1\,s only       & \todo{} & \todo{} & \todo{} \\
+    \quad with noise augmentation & \todo{} & \todo{} & \todo{} \\
+    \hline
+  \end{tabular}
+  \caption{\label{tab:ablation}
+    CNN ablations: macro-F1 (\%) on the validation and test sets, and the epoch selected by early stopping. Each row changes one component of the full model.
+  }
+\end{table}
+
+\paragraph{Ablations.} \todo{ablation paragraph}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/curves.pdf}
+  \caption{\label{fig:curves}Validation macro-F1 per epoch for the CNN ablations.}
+\end{figure}
+
+%=====================================================================
+\section{Progress}
+
+\todo{progress section}
+
+%=====================================================================
+\section{Error Analysis}
+\label{sec:errors}
+
+\todo{error analysis}
+
+%=====================================================================
+\section*{Team Contributions}
+
+\todo{team contributions}
+
+% Custom bibliography entries only
+\bibliography{custom}
+
+\end{document}
