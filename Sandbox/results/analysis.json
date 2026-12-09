@@ -1,0 +1,919 @@
+{
+ "seeds": {
+  "acc": [
+   98.69415807560138,
+   0.2738381005242198
+  ],
+  "bal_acc": [
+   98.79228015617569,
+   0.24708022800212906
+  ],
+  "macro_f1": [
+   98.62848074614716,
+   0.37711074343462925
+  ]
+ },
+ "runs": {
+  "main": {
+   "val": {
+    "acc": 99.17184265010351,
+    "bal_acc": 98.83899844874794,
+    "macro_f1": 98.64788463962304
+   },
+   "test": {
+    "acc": 98.35051546391752,
+    "bal_acc": 98.49640499673406,
+    "macro_f1": 98.15271574293448
+   },
+   "best_epoch": 25,
+   "epochs_run": 33,
+   "minutes": 3.0137359142303466
+  },
+  "main_s1": {
+   "val": {
+    "acc": 98.9648033126294,
+    "bal_acc": 98.30624620943328,
+    "macro_f1": 98.12849996362442
+   },
+   "test": {
+    "acc": 98.71134020618557,
+    "bal_acc": 98.77923209640211,
+    "macro_f1": 98.65766606159796
+   },
+   "best_epoch": 19,
+   "epochs_run": 27,
+   "minutes": 2.475229263305664
+  },
+  "main_s2": {
+   "val": {
+    "acc": 99.43064182194618,
+    "bal_acc": 98.64024731046219,
+    "macro_f1": 98.66668055842203
+   },
+   "test": {
+    "acc": 99.02061855670104,
+    "bal_acc": 99.1012033753909,
+    "macro_f1": 99.07506043390907
+   },
+   "best_epoch": 36,
+   "epochs_run": 40,
+   "minutes": 3.6666553894678753
+  },
+  "no_weights": {
+   "val": {
+    "acc": 99.37888198757764,
+    "bal_acc": 98.90047796955453,
+    "macro_f1": 98.94784905393296
+   },
+   "test": {
+    "acc": 99.0721649484536,
+    "bal_acc": 99.00714672418376,
+    "macro_f1": 99.08171564860663
+   },
+   "best_epoch": 26,
+   "epochs_run": 34,
+   "minutes": 3.2125383734703066
+  },
+  "no_specaug": {
+   "val": {
+    "acc": 99.32712215320912,
+    "bal_acc": 98.96683169885652,
+    "macro_f1": 98.69956691453436
+   },
+   "test": {
+    "acc": 99.12371134020619,
+    "bal_acc": 99.13338639154811,
+    "macro_f1": 98.84974664126477
+   },
+   "best_epoch": 21,
+   "epochs_run": 29,
+   "minutes": 2.560228379567464
+  },
+  "clip1s": {
+   "val": {
+    "acc": 99.22360248447205,
+    "bal_acc": 98.42853950090932,
+    "macro_f1": 98.42759727786576
+   },
+   "test": {
+    "acc": 98.86597938144331,
+    "bal_acc": 98.96769545473222,
+    "macro_f1": 98.5815059417772
+   },
+   "best_epoch": 27,
+   "epochs_run": 35,
+   "minutes": 1.7955299337704977
+  },
+  "noise_aug": {
+   "val": {
+    "acc": 93.99585921325053,
+    "bal_acc": 93.14047375031733,
+    "macro_f1": 92.73664199294055
+   },
+   "test": {
+    "acc": 94.48453608247422,
+    "bal_acc": 95.18591623795753,
+    "macro_f1": 94.05001509052546
+   },
+   "best_epoch": 34,
+   "epochs_run": 40,
+   "minutes": 5.434316770235697
+  },
+  "random": {
+   "val": {
+    "acc": 99.65500246426812,
+    "bal_acc": 99.30250180802635,
+    "macro_f1": 99.27299532158833
+   },
+   "test": {
+    "acc": 99.75369458128078,
+    "bal_acc": 99.77331590350633,
+    "macro_f1": 99.77574287256216
+   },
+   "best_epoch": 38,
+   "epochs_run": 40,
+   "minutes": 3.5645233154296876
+  }
+ },
+ "ensemble": {
+  "w_cnn": 0.75,
+  "val_macro_f1": 98.86321682021926,
+  "test": {
+   "acc": 98.71134020618557,
+   "bal_acc": 98.80378812081725,
+   "macro_f1": 98.47921022723345
+  }
+ },
+ "ensemble_equal": {
+  "test": {
+   "acc": 99.27835051546393,
+   "bal_acc": 99.30911014550271,
+   "macro_f1": 99.14936023575919
+  }
+ },
+ "mcnemar": {
+  "svm_right_cnn_wrong": 20,
+  "cnn_right_svm_wrong": 106,
+  "both_wrong": 12,
+  "p": 2.452141946506044e-15
+ },
+ "per_class_f1": {
+  "banjo": {
+   "svm": 94.73684210526315,
+   "cnn": 100.0,
+   "pitch": 0.0,
+   "n_test": 10
+  },
+  "bass-clarinet": {
+   "svm": 91.44981412639405,
+   "cnn": 98.19494584837545,
+   "pitch": 0.0,
+   "n_test": 139
+  },
+  "bassoon": {
+   "svm": 95.38461538461539,
+   "cnn": 98.0,
+   "pitch": 0.0,
+   "n_test": 101
+  },
+  "cello": {
+   "svm": 93.75,
+   "cnn": 98.4,
+   "pitch": 0.0,
+   "n_test": 126
+  },
+  "clarinet": {
+   "svm": 81.27490039840637,
+   "cnn": 97.97570850202429,
+   "pitch": 0.0,
+   "n_test": 125
+  },
+  "contrabassoon": {
+   "svm": 99.02912621359224,
+   "cnn": 100.0,
+   "pitch": 14.507772020725387,
+   "n_test": 104
+  },
+  "cor-anglais": {
+   "svm": 89.72972972972974,
+   "cnn": 95.45454545454545,
+   "pitch": 0.0,
+   "n_test": 89
+  },
+  "double-bass": {
+   "svm": 99.59514170040485,
+   "cnn": 100.0,
+   "pitch": 12.350597609561753,
+   "n_test": 123
+  },
+  "flute": {
+   "svm": 95.72649572649573,
+   "cnn": 97.02127659574468,
+   "pitch": 17.647058823529413,
+   "n_test": 117
+  },
+  "french-horn": {
+   "svm": 97.26775956284153,
+   "cnn": 97.82608695652173,
+   "pitch": 0.0,
+   "n_test": 93
+  },
+  "guitar": {
+   "svm": 100.0,
+   "cnn": 93.75,
+   "pitch": 0.0,
+   "n_test": 15
+  },
+  "mandolin": {
+   "svm": 91.66666666666666,
+   "cnn": 100.0,
+   "pitch": 1.9047619047619049,
+   "n_test": 12
+  },
+  "oboe": {
+   "svm": 88.09523809523809,
+   "cnn": 94.17989417989418,
+   "pitch": 9.335219236209335,
+   "n_test": 89
+  },
+  "saxophone": {
+   "svm": 88.20960698689956,
+   "cnn": 97.6958525345622,
+   "pitch": 0.0,
+   "n_test": 109
+  },
+  "trombone": {
+   "svm": 99.14529914529915,
+   "cnn": 99.15254237288136,
+   "pitch": 0.0,
+   "n_test": 118
+  },
+  "trumpet": {
+   "svm": 89.04109589041096,
+   "cnn": 98.55072463768117,
+   "pitch": 0.0,
+   "n_test": 69
+  },
+  "tuba": {
+   "svm": 99.66329966329967,
+   "cnn": 100.0,
+   "pitch": 12.096774193548388,
+   "n_test": 149
+  },
+  "viola": {
+   "svm": 94.20289855072464,
+   "cnn": 99.63898916967509,
+   "pitch": 0.0,
+   "n_test": 138
+  },
+  "violin": {
+   "svm": 95.59164733178655,
+   "cnn": 99.06103286384976,
+   "pitch": 15.18987341772152,
+   "n_test": 214
+  }
+ },
+ "errors_svm": {
+  "n_errors": 118,
+  "within_family_frac": 0.711864406779661,
+  "family_acc": 98.24742268041237,
+  "top": [
+   [
+    "clarinet",
+    "saxophone",
+    13
+   ],
+   [
+    "oboe",
+    "clarinet",
+    10
+   ],
+   [
+    "bass-clarinet",
+    "trumpet",
+    8
+   ],
+   [
+    "clarinet",
+    "cor-anglais",
+    5
+   ],
+   [
+    "flute",
+    "clarinet",
+    5
+   ],
+   [
+    "violin",
+    "cello",
+    5
+   ],
+   [
+    "viola",
+    "violin",
+    5
+   ],
+   [
+    "saxophone",
+    "clarinet",
+    4
+   ]
+  ]
+ },
+ "errors_cnn": {
+  "n_errors": 32,
+  "within_family_frac": 0.71875,
+  "family_acc": 99.5360824742268,
+  "top": [
+   [
+    "cor-anglais",
+    "oboe",
+    5
+   ],
+   [
+    "flute",
+    "oboe",
+    3
+   ],
+   [
+    "bassoon",
+    "cor-anglais",
+    3
+   ],
+   [
+    "clarinet",
+    "oboe",
+    2
+   ],
+   [
+    "french-horn",
+    "trombone",
+    1
+   ],
+   [
+    "trombone",
+    "guitar",
+    1
+   ],
+   [
+    "saxophone",
+    "flute",
+    1
+   ],
+   [
+    "bass-clarinet",
+    "oboe",
+    1
+   ]
+  ]
+ },
+ "errors_pitch": {
+  "n_errors": 1791,
+  "within_family_frac": 0.35678391959798994,
+  "family_acc": 40.618556701030926,
+  "top": [
+   [
+    "tuba",
+    "double-bass",
+    97
+   ],
+   [
+    "contrabassoon",
+    "double-bass",
+    90
+   ],
+   [
+    "bass-clarinet",
+    "oboe",
+    74
+   ],
+   [
+    "clarinet",
+    "oboe",
+    71
+   ],
+   [
+    "cor-anglais",
+    "oboe",
+    65
+   ],
+   [
+    "viola",
+    "oboe",
+    61
+   ],
+   [
+    "bassoon",
+    "double-bass",
+    56
+   ],
+   [
+    "violin",
+    "tuba",
+    55
+   ]
+  ]
+ },
+ "n_inst_hist": {
+  "16": 318,
+  "7": 113,
+  "10": 201,
+  "17": 340,
+  "13": 47,
+  "18": 242,
+  "14": 88,
+  "12": 204,
+  "5": 36,
+  "3": 173,
+  "15": 80,
+  "19": 60,
+  "1": 1,
+  "9": 37
+ },
+ "overlap": {
+  "min_instruments": 17,
+  "midi_range": [
+   55,
+   67
+  ],
+  "n_test": 642,
+  "pitch": {
+   "inside": {
+    "acc": 4.672897196261682,
+    "bal_acc": 5.88235294117647,
+    "macro_f1": 1.0964912280701753
+   },
+   "outside": {
+    "acc": 9.167950693374422,
+    "bal_acc": 8.198857125527734,
+    "macro_f1": 4.616317122993409
+   }
+  },
+  "svm": {
+   "inside": {
+    "acc": 97.0404984423676,
+    "bal_acc": 97.80099672840112,
+    "macro_f1": 92.12008126316013
+   },
+   "outside": {
+    "acc": 92.37288135593221,
+    "bal_acc": 92.4853632055628,
+    "macro_f1": 91.61034137812382
+   }
+  },
+  "cnn": {
+   "inside": {
+    "acc": 98.5981308411215,
+    "bal_acc": 99.0160205438611,
+    "macro_f1": 93.24538604033609
+   },
+   "outside": {
+    "acc": 98.22804314329738,
+    "bal_acc": 98.22051136278522,
+    "macro_f1": 98.09477105100291
+   }
+  },
+  "ensemble": {
+   "inside": {
+    "acc": 98.90965732087228,
+    "bal_acc": 99.29200655201232,
+    "macro_f1": 93.37854848508978
+   },
+   "outside": {
+    "acc": 98.61325115562404,
+    "bal_acc": 98.57351493377647,
+    "macro_f1": 98.44184253520787
+   }
+  }
+ },
+ "low_instruments": {
+  "tuba_inside": {
+   "n": 30,
+   "svm_recall": 100.0,
+   "cnn_recall": 100.0,
+   "pitch_recall": 100.0
+  },
+  "tuba_outside": {
+   "n": 119,
+   "svm_recall": 99.15966386554622,
+   "cnn_recall": 100.0,
+   "pitch_recall": 0.0
+  },
+  "contrabassoon_inside": {
+   "n": 0,
+   "svm_recall": null,
+   "cnn_recall": null,
+   "pitch_recall": null
+  },
+  "contrabassoon_outside": {
+   "n": 104,
+   "svm_recall": 98.07692307692307,
+   "cnn_recall": 100.0,
+   "pitch_recall": 13.461538461538462
+  },
+  "double-bass_inside": {
+   "n": 39,
+   "svm_recall": 100.0,
+   "cnn_recall": 100.0,
+   "pitch_recall": 0.0
+  },
+  "double-bass_outside": {
+   "n": 84,
+   "svm_recall": 100.0,
+   "cnn_recall": 100.0,
+   "pitch_recall": 36.904761904761905
+  }
+ },
+ "by_dynamic": {
+  "pianissimo": {
+   "n": 247,
+   "svm": 93.92712550607287,
+   "cnn": 98.38056680161942
+  },
+  "piano": {
+   "n": 340,
+   "svm": 93.82352941176471,
+   "cnn": 97.6470588235294
+  },
+  "mezzo-piano": {
+   "n": 169,
+   "svm": 94.0828402366864,
+   "cnn": 96.44970414201184
+  },
+  "mezzo-forte": {
+   "n": 380,
+   "svm": 95.26315789473684,
+   "cnn": 98.68421052631578
+  },
+  "forte": {
+   "n": 415,
+   "svm": 94.4578313253012,
+   "cnn": 99.27710843373494
+  },
+  "fortissimo": {
+   "n": 358,
+   "svm": 91.62011173184358,
+   "cnn": 98.88268156424581
+  }
+ },
+ "by_articulation": {
+  "standard": {
+   "n": 1617,
+   "svm": 94.24860853432281,
+   "cnn": 98.57761286332715
+  },
+  "other": {
+   "n": 323,
+   "svm": 92.26006191950464,
+   "cnn": 97.21362229102168
+  }
+ },
+ "by_duration": {
+  "025": {
+   "n": 419,
+   "svm": 94.27207637231504,
+   "cnn": 98.09069212410502
+  },
+  "05": {
+   "n": 412,
+   "svm": 94.41747572815534,
+   "cnn": 99.51456310679612
+  },
+  "1": {
+   "n": 500,
+   "svm": 93.60000000000001,
+   "cnn": 99.0
+  },
+  "15": {
+   "n": 331,
+   "svm": 95.77039274924472,
+   "cnn": 99.09365558912387
+  },
+  "long": {
+   "n": 61,
+   "svm": 81.9672131147541,
+   "cnn": 88.52459016393442
+  },
+  "very-long": {
+   "n": 71,
+   "svm": 91.54929577464789,
+   "cnn": 95.77464788732394
+  },
+  "phrase": {
+   "n": 146,
+   "svm": 94.52054794520548,
+   "cnn": 97.26027397260275
+  }
+ },
+ "by_octave": {
+  "octave 1": {
+   "n": 187,
+   "svm": 99.46524064171123,
+   "cnn": 100.0
+  },
+  "octave 2": {
+   "n": 281,
+   "svm": 98.57651245551602,
+   "cnn": 99.28825622775801
+  },
+  "octave 3": {
+   "n": 395,
+   "svm": 97.72151898734177,
+   "cnn": 98.9873417721519
+  },
+  "octave 4": {
+   "n": 393,
+   "svm": 96.94656488549617,
+   "cnn": 98.21882951653944
+  },
+  "octave 5": {
+   "n": 364,
+   "svm": 82.96703296703298,
+   "cnn": 96.97802197802197
+  },
+  "octave 6": {
+   "n": 297,
+   "svm": 89.8989898989899,
+   "cnn": 97.64309764309765
+  },
+  "octave 7": {
+   "n": 23,
+   "svm": 100.0,
+   "cnn": 95.65217391304348
+  }
+ },
+ "confident_errors": [
+  {
+   "file": "cor-anglais_E4_phrase_cresc-decresc_normal.mp3",
+   "true": "cor-anglais",
+   "pred": "oboe",
+   "p": 0.9976690411567688,
+   "svm_pred": "cor-anglais"
+  },
+  {
+   "file": "bassoon_E5_025_mezzo-piano_normal.mp3",
+   "true": "bassoon",
+   "pred": "cor-anglais",
+   "p": 0.9878568649291992,
+   "svm_pred": "cor-anglais"
+  },
+  {
+   "file": "saxophone_Cs6_very-long_mezzo-forte_normal.mp3",
+   "true": "saxophone",
+   "pred": "flute",
+   "p": 0.9878231287002563,
+   "svm_pred": "clarinet"
+  },
+  {
+   "file": "cor-anglais_Ds5_1_pianissimo_normal.mp3",
+   "true": "cor-anglais",
+   "pred": "oboe",
+   "p": 0.9466321468353271,
+   "svm_pred": "cor-anglais"
+  },
+  {
+   "file": "cor-anglais_Ds5_phrase_mezzo-forte_glissando.mp3",
+   "true": "cor-anglais",
+   "pred": "oboe",
+   "p": 0.9054582715034485,
+   "svm_pred": "cor-anglais"
+  },
+  {
+   "file": "clarinet_D6_1_fortissimo_normal.mp3",
+   "true": "clarinet",
+   "pred": "oboe",
+   "p": 0.903715193271637,
+   "svm_pred": "clarinet"
+  },
+  {
+   "file": "violin_C6_025_mezzo-piano_pizz-normal.mp3",
+   "true": "violin",
+   "pred": "bassoon",
+   "p": 0.8908007144927979,
+   "svm_pred": "violin"
+  },
+  {
+   "file": "cello_C3_phrase_cresc-decresc_arco-normal.mp3",
+   "true": "cello",
+   "pred": "french-horn",
+   "p": 0.849541425704956,
+   "svm_pred": "cello"
+  },
+  {
+   "file": "saxophone_Cs4_025_piano_normal.mp3",
+   "true": "saxophone",
+   "pred": "bass-clarinet",
+   "p": 0.8290210366249084,
+   "svm_pred": "saxophone"
+  },
+  {
+   "file": "flute_Ds6_long_piano_normal.mp3",
+   "true": "flute",
+   "pred": "oboe",
+   "p": 0.8177887797355652,
+   "svm_pred": "flute"
+  },
+  {
+   "file": "french-horn_G2_long_piano_normal.mp3",
+   "true": "french-horn",
+   "pred": "trombone",
+   "p": 0.7988995909690857,
+   "svm_pred": "french-horn"
+  },
+  {
+   "file": "bassoon_E5_05_forte_normal.mp3",
+   "true": "bassoon",
+   "pred": "cor-anglais",
+   "p": 0.7616845369338989,
+   "svm_pred": "bass-clarinet"
+  }
+ ],
+ "calibration": {
+  "mean_conf_correct": 0.9830657243728638,
+  "mean_conf_wrong": 0.7052187323570251,
+  "acc_conf_gt_0.9": 99.67032967032966,
+  "frac_conf_gt_0.9": 93.81443298969072
+ },
+ "noise": {
+  "cnn_main": {
+   "clean": {
+    "acc": 98.35051546391752,
+    "bal_acc": 98.49640499673406,
+    "macro_f1": 98.15271574293448
+   },
+   "40": {
+    "acc": 46.597938144329895,
+    "bal_acc": 48.12774440995489,
+    "macro_f1": 50.12864976348917
+   },
+   "30": {
+    "acc": 29.690721649484537,
+    "bal_acc": 26.86372839352003,
+    "macro_f1": 23.07613186333776
+   },
+   "20": {
+    "acc": 15.051546391752577,
+    "bal_acc": 13.878118909386123,
+    "macro_f1": 9.036524176102999
+   },
+   "10": {
+    "acc": 11.443298969072165,
+    "bal_acc": 10.401108624301676,
+    "macro_f1": 5.163109495067133
+   },
+   "5": {
+    "acc": 11.34020618556701,
+    "bal_acc": 10.56805934579008,
+    "macro_f1": 6.486390083615815
+   },
+   "0": {
+    "acc": 9.845360824742269,
+    "bal_acc": 9.694797946762465,
+    "macro_f1": 4.77164026396607
+   }
+  },
+  "cnn_noise_aug": {
+   "clean": {
+    "acc": 94.48453608247422,
+    "bal_acc": 95.18591623795753,
+    "macro_f1": 94.05001509052546
+   },
+   "40": {
+    "acc": 93.91752577319588,
+    "bal_acc": 94.72923110636131,
+    "macro_f1": 93.65340285463259
+   },
+   "30": {
+    "acc": 92.37113402061856,
+    "bal_acc": 92.764771850552,
+    "macro_f1": 91.87611825184817
+   },
+   "20": {
+    "acc": 61.75257731958763,
+    "bal_acc": 63.88351552210858,
+    "macro_f1": 63.76093083240729
+   },
+   "10": {
+    "acc": 19.43298969072165,
+    "bal_acc": 16.387408891953477,
+    "macro_f1": 12.64286896454976
+   },
+   "5": {
+    "acc": 12.577319587628866,
+    "bal_acc": 10.555052947796039,
+    "macro_f1": 6.300669877936962
+   },
+   "0": {
+    "acc": 8.45360824742268,
+    "bal_acc": 6.987251418899344,
+    "macro_f1": 3.4884220468575333
+   }
+  },
+  "svm_10mfcc": {
+   "clean": {
+    "acc": 93.81443298969072,
+    "bal_acc": 93.60050302074106,
+    "macro_f1": 93.7769503676618
+   },
+   "40": {
+    "acc": 27.216494845360824,
+    "bal_acc": 28.261384584846944,
+    "macro_f1": 29.582720177161946
+   },
+   "30": {
+    "acc": 20.15463917525773,
+    "bal_acc": 15.429173670258137,
+    "macro_f1": 16.128573672524006
+   },
+   "20": {
+    "acc": 14.02061855670103,
+    "bal_acc": 8.218754185554115,
+    "macro_f1": 5.122729596926268
+   },
+   "10": {
+    "acc": 12.31958762886598,
+    "bal_acc": 6.7121824065567814,
+    "macro_f1": 2.6472450573512765
+   },
+   "5": {
+    "acc": 10.360824742268042,
+    "bal_acc": 5.713920314805706,
+    "macro_f1": 1.7204609191037483
+   },
+   "0": {
+    "acc": 7.886597938144329,
+    "bal_acc": 5.163797343826857,
+    "macro_f1": 1.5076875250394612
+   }
+  }
+ },
+ "spectral_distance": {
+  "spearman_dist_vs_cnn_confusion": -0.13607756028815954,
+  "p": 0.07595443465827262,
+  "spearman_dist_vs_svm_confusion": -0.33520667212695554,
+  "spearman_rangeoverlap_vs_cnn_confusion": 0.09077339008754386,
+  "nearest": {
+   "banjo": "guitar",
+   "bass-clarinet": "trombone",
+   "bassoon": "french-horn",
+   "cello": "bass-clarinet",
+   "clarinet": "saxophone",
+   "contrabassoon": "double-bass",
+   "cor-anglais": "violin",
+   "double-bass": "contrabassoon",
+   "flute": "oboe",
+   "french-horn": "cello",
+   "guitar": "banjo",
+   "mandolin": "viola",
+   "oboe": "violin",
+   "saxophone": "trumpet",
+   "trombone": "bass-clarinet",
+   "trumpet": "saxophone",
+   "tuba": "french-horn",
+   "viola": "mandolin",
+   "violin": "cor-anglais"
+  },
+  "closest_pairs": [
+   [
+    "saxophone",
+    "trumpet",
+    4.972073988681777
+   ],
+   [
+    "banjo",
+    "guitar",
+    6.060328326088108
+   ],
+   [
+    "clarinet",
+    "saxophone",
+    6.288893810363422
+   ],
+   [
+    "clarinet",
+    "trumpet",
+    6.69395862539696
+   ],
+   [
+    "cor-anglais",
+    "violin",
+    6.92488728390843
+   ],
+   [
+    "bass-clarinet",
+    "trombone",
+    7.023033777715613
+   ],
+   [
+    "mandolin",
+    "viola",
+    7.036711390239566
+   ],
+   [
+    "bass-clarinet",
+    "cello",
+    7.301138892686727
+   ]
+  ]
+ }
+}

@@ -1,0 +1,154 @@
+C:\Things\University\4AL3\COMPSCI-4AL3-Cummalitive\.venv\Lib\site-packages\sklearn\metrics\_classification.py:2939: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+C:\Things\University\4AL3\COMPSCI-4AL3-Cummalitive\.venv\Lib\site-packages\sklearn\metrics\_classification.py:2939: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+C:\Things\University\4AL3\COMPSCI-4AL3-Cummalitive\.venv\Lib\site-packages\sklearn\metrics\_classification.py:2939: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+C:\Things\University\4AL3\COMPSCI-4AL3-Cummalitive\.venv\Lib\site-packages\sklearn\metrics\_classification.py:2939: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+== CNN runs (test) ==
+  main        ep 25/33  val F1  98.6 | TEST acc  98.4  bal_acc  98.5  macro_f1  98.2
+  main_s1     ep 19/27  val F1  98.1 | TEST acc  98.7  bal_acc  98.8  macro_f1  98.7
+  main_s2     ep 36/40  val F1  98.7 | TEST acc  99.0  bal_acc  99.1  macro_f1  99.1
+  no_weights  ep 26/34  val F1  98.9 | TEST acc  99.1  bal_acc  99.0  macro_f1  99.1
+  no_specaug  ep 21/29  val F1  98.7 | TEST acc  99.1  bal_acc  99.1  macro_f1  98.8
+  clip1s      ep 27/35  val F1  98.4 | TEST acc  98.9  bal_acc  99.0  macro_f1  98.6
+  noise_aug   ep 34/40  val F1  92.7 | TEST acc  94.5  bal_acc  95.2  macro_f1  94.1
+  random      ep 38/40  val F1  99.3 | TEST acc  99.8  bal_acc  99.8  macro_f1  99.8
+  seeds (n=3): acc 98.7±0.3, bal_acc 98.8±0.2, macro_f1 98.6±0.4
+== SVM + CNN ensemble (probability average) ==
+  w_cnn=0.00: val macro-F1 95.1
+  w_cnn=0.25: val macro-F1 96.8
+  w_cnn=0.50: val macro-F1 98.3
+  w_cnn=0.75: val macro-F1 98.9
+  w_cnn=1.00: val macro-F1 98.6
+  selected w=0.75: TEST acc  98.7  bal_acc  98.8  macro_f1  98.5
+  equal weights:   TEST acc  99.3  bal_acc  99.3  macro_f1  99.1
+== McNemar: {'svm_right_cnn_wrong': 20, 'cnn_right_svm_wrong': 106, 'both_wrong': 12, 'p': 2.452141946506044e-15}
+== per-class test F1 (svm / cnn / pitch-only) ==
+  french-horn    n= 93   97.3   97.8    0.0
+  trombone       n=118   99.1   99.2    0.0
+  trumpet        n= 69   89.0   98.6    0.0
+  tuba           n=149   99.7  100.0   12.1
+  bass-clarinet  n=139   91.4   98.2    0.0
+  bassoon        n=101   95.4   98.0    0.0
+  clarinet       n=125   81.3   98.0    0.0
+  contrabassoon  n=104   99.0  100.0   14.5
+  cor-anglais    n= 89   89.7   95.5    0.0
+  flute          n=117   95.7   97.0   17.6
+  oboe           n= 89   88.1   94.2    9.3
+  saxophone      n=109   88.2   97.7    0.0
+  banjo          n= 10   94.7  100.0    0.0
+  cello          n=126   93.8   98.4    0.0
+  double-bass    n=123   99.6  100.0   12.4
+  guitar         n= 15  100.0   93.8    0.0
+  mandolin       n= 12   91.7  100.0    1.9
+  viola          n=138   94.2   99.6    0.0
+  violin         n=214   95.6   99.1   15.2
+== svm: 118 errors, 71% within family, family acc 98.2
+    [(np.str_('clarinet'), np.str_('saxophone'), 13), (np.str_('oboe'), np.str_('clarinet'), 10), (np.str_('bass-clarinet'), np.str_('trumpet'), 8), (np.str_('clarinet'), np.str_('cor-anglais'), 5), (np.str_('flute'), np.str_('clarinet'), 5), (np.str_('violin'), np.str_('cello'), 5), (np.str_('viola'), np.str_('violin'), 5), (np.str_('saxophone'), np.str_('clarinet'), 4)]
+== cnn: 32 errors, 72% within family, family acc 99.5
+    [(np.str_('cor-anglais'), np.str_('oboe'), 5), (np.str_('flute'), np.str_('oboe'), 3), (np.str_('bassoon'), np.str_('cor-anglais'), 3), (np.str_('clarinet'), np.str_('oboe'), 2), (np.str_('french-horn'), np.str_('trombone'), 1), (np.str_('trombone'), np.str_('guitar'), 1), (np.str_('saxophone'), np.str_('flute'), 1), (np.str_('bass-clarinet'), np.str_('oboe'), 1)]
+== pitch: 1791 errors, 36% within family, family acc 40.6
+    [(np.str_('tuba'), np.str_('double-bass'), 97), (np.str_('contrabassoon'), np.str_('double-bass'), 90), (np.str_('bass-clarinet'), np.str_('oboe'), 74), (np.str_('clarinet'), np.str_('oboe'), 71), (np.str_('cor-anglais'), np.str_('oboe'), 65), (np.str_('viola'), np.str_('oboe'), 61), (np.str_('bassoon'), np.str_('double-bass'), 56), (np.str_('violin'), np.str_('tuba'), 55)]
+== overlap range (>= 17 instruments, MIDI [55, 67], n=642) ==
+  pitch     inside: acc   4.7  bal_acc   5.9  macro_f1   1.1  | outside acc 9.2
+  svm       inside: acc  97.0  bal_acc  97.8  macro_f1  92.1  | outside acc 92.4
+  cnn       inside: acc  98.6  bal_acc  99.0  macro_f1  93.2  | outside acc 98.2
+  ensemble  inside: acc  98.9  bal_acc  99.3  macro_f1  93.4  | outside acc 98.6
+  low instruments: {"tuba_inside": {"n": 30, "svm_recall": 100.0, "cnn_recall": 100.0, "pitch_recall": 100.0}, "tuba_outside": {"n": 119, "svm_recall": 99.15966386554622, "cnn_recall": 100.0, "pitch_recall": 0.0}, "contrabassoon_inside": {"n": 0, "svm_recall": null, "cnn_recall": null, "pitch_recall": null}, "contrabassoon_outside": {"n": 104, "svm_recall": 98.07692307692307, "cnn_recall": 100.0, "pitch_recall": 13.461538461538462}, "double-bass_inside": {"n": 39, "svm_recall": 100.0, "cnn_recall": 100.0, "pitch_recall": 0.0}, "double-bass_outside": {"n": 84, "svm_recall": 100.0, "cnn_recall": 100.0, "pitch_recall": 36.904761904761905}}
+== accuracy by dynamic ==
+  pianissimo             n= 247  svm  93.9  cnn  98.4
+  piano                  n= 340  svm  93.8  cnn  97.6
+  mezzo-piano            n= 169  svm  94.1  cnn  96.4
+  mezzo-forte            n= 380  svm  95.3  cnn  98.7
+  forte                  n= 415  svm  94.5  cnn  99.3
+  fortissimo             n= 358  svm  91.6  cnn  98.9
+== accuracy by articulation ==
+  standard               n=1617  svm  94.2  cnn  98.6
+  other                  n= 323  svm  92.3  cnn  97.2
+== accuracy by duration ==
+  025                    n= 419  svm  94.3  cnn  98.1
+  05                     n= 412  svm  94.4  cnn  99.5
+  1                      n= 500  svm  93.6  cnn  99.0
+  15                     n= 331  svm  95.8  cnn  99.1
+  long                   n=  61  svm  82.0  cnn  88.5
+  very-long              n=  71  svm  91.5  cnn  95.8
+  phrase                 n= 146  svm  94.5  cnn  97.3
+== accuracy by octave ==
+  octave 1               n= 187  svm  99.5  cnn 100.0
+  octave 2               n= 281  svm  98.6  cnn  99.3
+  octave 3               n= 395  svm  97.7  cnn  99.0
+  octave 4               n= 393  svm  96.9  cnn  98.2
+  octave 5               n= 364  svm  83.0  cnn  97.0
+  octave 6               n= 297  svm  89.9  cnn  97.6
+  octave 7               n=  23  svm 100.0  cnn  95.7
+== most confident CNN errors ==
+  cor-anglais_E4_phrase_cresc-decresc_normal.mp3       -> oboe         p=1.00  (svm: cor-anglais)
+  bassoon_E5_025_mezzo-piano_normal.mp3                -> cor-anglais  p=0.99  (svm: cor-anglais)
+  saxophone_Cs6_very-long_mezzo-forte_normal.mp3       -> flute        p=0.99  (svm: clarinet)
+  cor-anglais_Ds5_1_pianissimo_normal.mp3              -> oboe         p=0.95  (svm: cor-anglais)
+  cor-anglais_Ds5_phrase_mezzo-forte_glissando.mp3     -> oboe         p=0.91  (svm: cor-anglais)
+  clarinet_D6_1_fortissimo_normal.mp3                  -> oboe         p=0.90  (svm: clarinet)
+  violin_C6_025_mezzo-piano_pizz-normal.mp3            -> bassoon      p=0.89  (svm: violin)
+  cello_C3_phrase_cresc-decresc_arco-normal.mp3        -> french-horn  p=0.85  (svm: cello)
+  saxophone_Cs4_025_piano_normal.mp3                   -> bass-clarinet p=0.83  (svm: saxophone)
+  flute_Ds6_long_piano_normal.mp3                      -> oboe         p=0.82  (svm: flute)
+  french-horn_G2_long_piano_normal.mp3                 -> trombone     p=0.80  (svm: french-horn)
+  bassoon_E5_05_forte_normal.mp3                       -> cor-anglais  p=0.76  (svm: bass-clarinet)
+  calibration: {'mean_conf_correct': 0.9830657243728638, 'mean_conf_wrong': 0.7052187323570251, 'acc_conf_gt_0.9': 99.67032967032966, 'frac_conf_gt_0.9': 93.81443298969072}
+== noise robustness ==
+  cnn_main       clean:98.2  40:50.1  30:23.1  20:9.0  10:5.2  5:6.5  0:4.8
+  cnn_noise_aug  clean:94.1  40:93.7  30:91.9  20:63.8  10:12.6  5:6.3  0:3.5
+  svm_10mfcc     clean:93.8  40:29.6  30:16.1  20:5.1  10:2.6  5:1.7  0:1.5
+== spectral distances == {
+"spearman_dist_vs_cnn_confusion": -0.13607756028815954,
+"p": 0.07595443465827262,
+"spearman_dist_vs_svm_confusion": -0.33520667212695554,
+"spearman_rangeoverlap_vs_cnn_confusion": 0.09077339008754386,
+"nearest": {
+"banjo": "guitar",
+"bass-clarinet": "trombone",
+"bassoon": "french-horn",
+"cello": "bass-clarinet",
+"clarinet": "saxophone",
+"contrabassoon": "double-bass",
+"cor-anglais": "violin",
+"double-bass": "contrabassoon",
+"flute": "oboe",
+"french-horn": "cello",
+"guitar": "banjo",
+"mandolin": "viola",
+"oboe": "violin",
+"saxophone": "trumpet",
+"trombone": "bass-clarinet",
+"trumpet": "saxophone",
+"tuba": "french-horn",
+"viola": "mandolin",
+"violin": "cor-anglais"
+},
+"closest_pairs": [
+[
+"saxophone",
+"trumpet",
+4.972073988681777
+],
+[
+"banjo",
+"guitar",
+6.060328326088108
+],
+[
+"clarinet",
+"saxophone",
+6.288893810363422
+],
+[
+"clarinet",
+"trumpet",
+6.69395862539696
+],
+[
+"cor-anglais",
+"viol
+figures written to C:\Things\University\4AL3\COMPSCI-4AL3-Cummalitive\Final Report\figures

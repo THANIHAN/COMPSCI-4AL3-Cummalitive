@@ -1,0 +1,46 @@
+[main_s2] train 9658 val 1932 test 1940  input 2.0s
+device: cuda (NVIDIA GeForce RTX 2060)
+params 393,203
+ep  1 loss 2.1864  val acc  37.4  bal_acc  43.6  macro_f1  38.7  lr 1e-03  9s
+ep  2 loss 1.3555  val acc  68.0  bal_acc  71.6  macro_f1  66.3  lr 1e-03  14s
+ep  3 loss 0.9311  val acc  78.8  bal_acc  80.9  macro_f1  79.4  lr 1e-03  19s
+ep  4 loss 0.7179  val acc  89.1  bal_acc  88.8  macro_f1  88.2  lr 1e-03  24s
+ep  5 loss 0.5572  val acc  87.3  bal_acc  86.9  macro_f1  84.5  lr 1e-03  29s
+ep  6 loss 0.4581  val acc  94.9  bal_acc  94.3  macro_f1  94.0  lr 1e-03  34s
+ep  7 loss 0.3871  val acc  90.1  bal_acc  90.6  macro_f1  90.0  lr 1e-03  40s
+ep  8 loss 0.3368  val acc  93.0  bal_acc  91.9  macro_f1  91.3  lr 1e-03  46s
+ep  9 loss 0.2967  val acc  95.0  bal_acc  94.1  macro_f1  93.6  lr 1e-03  51s
+ep 10 loss 0.2691  val acc  92.7  bal_acc  91.5  macro_f1  91.4  lr 5e-04  56s
+ep 11 loss 0.1972  val acc  97.7  bal_acc  96.6  macro_f1  96.5  lr 5e-04  62s
+ep 12 loss 0.1738  val acc  96.4  bal_acc  95.5  macro_f1  95.3  lr 5e-04  67s
+ep 13 loss 0.1653  val acc  97.7  bal_acc  96.8  macro_f1  96.5  lr 5e-04  72s
+ep 14 loss 0.1498  val acc  98.4  bal_acc  97.8  macro_f1  97.7  lr 5e-04  77s
+ep 15 loss 0.1499  val acc  98.5  bal_acc  97.3  macro_f1  97.2  lr 5e-04  82s
+ep 16 loss 0.1480  val acc  97.9  bal_acc  96.9  macro_f1  96.7  lr 5e-04  88s
+ep 17 loss 0.1382  val acc  96.4  bal_acc  96.3  macro_f1  95.9  lr 5e-04  93s
+ep 18 loss 0.1511  val acc  96.9  bal_acc  96.0  macro_f1  95.7  lr 3e-04  99s
+ep 19 loss 0.1200  val acc  98.8  bal_acc  98.2  macro_f1  98.0  lr 3e-04  104s
+ep 20 loss 0.0972  val acc  98.8  bal_acc  98.1  macro_f1  98.1  lr 3e-04  110s
+ep 21 loss 0.0971  val acc  98.9  bal_acc  97.8  macro_f1  97.6  lr 3e-04  115s
+ep 22 loss 0.0980  val acc  98.4  bal_acc  98.3  macro_f1  98.2  lr 3e-04  120s
+ep 23 loss 0.0901  val acc  98.8  bal_acc  98.2  macro_f1  97.8  lr 3e-04  125s
+ep 24 loss 0.0843  val acc  99.2  bal_acc  98.4  macro_f1  98.5  lr 3e-04  130s
+ep 25 loss 0.0911  val acc  98.4  bal_acc  96.5  macro_f1  96.3  lr 3e-04  135s
+ep 26 loss 0.0879  val acc  99.2  bal_acc  97.6  macro_f1  97.6  lr 3e-04  142s
+ep 27 loss 0.0756  val acc  98.9  bal_acc  97.7  macro_f1  97.8  lr 3e-04  147s
+ep 28 loss 0.0832  val acc  99.1  bal_acc  98.3  macro_f1  98.2  lr 1e-04  152s
+ep 29 loss 0.0778  val acc  98.7  bal_acc  98.1  macro_f1  97.9  lr 1e-04  157s
+ep 30 loss 0.0650  val acc  99.3  bal_acc  96.8  macro_f1  96.5  lr 1e-04  163s
+ep 31 loss 0.0649  val acc  99.2  bal_acc  98.4  macro_f1  98.5  lr 1e-04  169s
+ep 32 loss 0.0680  val acc  99.0  bal_acc  98.3  macro_f1  98.1  lr 6e-05  174s
+ep 33 loss 0.0641  val acc  99.1  bal_acc  98.4  macro_f1  98.2  lr 6e-05  179s
+ep 34 loss 0.0603  val acc  99.3  bal_acc  98.5  macro_f1  98.4  lr 6e-05  184s
+ep 35 loss 0.0610  val acc  99.3  bal_acc  98.5  macro_f1  98.4  lr 6e-05  191s
+ep 36 loss 0.0580  val acc  99.4  bal_acc  98.6  macro_f1  98.7  lr 6e-05  196s
+ep 37 loss 0.0589  val acc  99.2  bal_acc  98.5  macro_f1  98.5  lr 6e-05  201s
+ep 38 loss 0.0574  val acc  99.1  bal_acc  98.4  macro_f1  98.2  lr 6e-05  207s
+ep 39 loss 0.0560  val acc  99.2  bal_acc  98.5  macro_f1  98.5  lr 6e-05  213s
+ep 40 loss 0.0579  val acc  99.0  bal_acc  98.3  macro_f1  98.3  lr 3e-05  219s
+[main_s2] best epoch 36
+  VAL  acc  99.4  bal_acc  98.6  macro_f1  98.7
+  TEST acc  99.0  bal_acc  99.1  macro_f1  99.1

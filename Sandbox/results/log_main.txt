@@ -1,0 +1,49 @@
+decoding 13530 clips...
+[Parallel(n_jobs=-1)]: Using backend LokyBackend with 16 concurrent workers.
+[Parallel(n_jobs=-1)]: Done   9 tasks      | elapsed:    6.8s
+[Parallel(n_jobs=-1)]: Done 171 tasks      | elapsed:    7.1s
+[Parallel(n_jobs=-1)]: Done 2800 tasks      | elapsed:   10.4s
+[Parallel(n_jobs=-1)]: Done 7328 tasks      | elapsed:   16.3s
+[Parallel(n_jobs=-1)]: Done 13138 tasks      | elapsed:   24.6s
+[Parallel(n_jobs=-1)]: Done 13499 out of 13530 | elapsed:   25.0s remaining:    0.0s
+[Parallel(n_jobs=-1)]: Done 13530 out of 13530 | elapsed:   25.0s finished
+[main] train 9658 val 1932 test 1940  input 2.0s
+device: cuda (NVIDIA GeForce RTX 2060)
+params 393,203
+ep  1 loss 2.1485  val acc  60.8  bal_acc  60.4  macro_f1  58.2  lr 1e-03  8s
+ep  2 loss 1.3155  val acc  66.9  bal_acc  68.0  macro_f1  63.1  lr 1e-03  13s
+ep  3 loss 0.9294  val acc  80.3  bal_acc  82.8  macro_f1  78.8  lr 1e-03  19s
+ep  4 loss 0.6836  val acc  84.4  bal_acc  84.3  macro_f1  84.0  lr 1e-03  24s
+ep  5 loss 0.5593  val acc  85.7  bal_acc  86.1  macro_f1  85.6  lr 1e-03  30s
+ep  6 loss 0.4659  val acc  89.1  bal_acc  90.1  macro_f1  87.1  lr 1e-03  35s
+ep  7 loss 0.3955  val acc  91.8  bal_acc  90.7  macro_f1  89.7  lr 1e-03  40s
+ep  8 loss 0.3385  val acc  90.2  bal_acc  89.8  macro_f1  88.4  lr 1e-03  45s
+ep  9 loss 0.2995  val acc  93.5  bal_acc  92.7  macro_f1  93.2  lr 1e-03  51s
+ep 10 loss 0.2765  val acc  96.8  bal_acc  96.7  macro_f1  95.8  lr 1e-03  56s
+ep 11 loss 0.2429  val acc  95.3  bal_acc  90.6  macro_f1  89.0  lr 1e-03  61s
+ep 12 loss 0.2553  val acc  96.5  bal_acc  95.3  macro_f1  95.0  lr 1e-03  66s
+ep 13 loss 0.2050  val acc  96.8  bal_acc  96.8  macro_f1  96.4  lr 1e-03  71s
+ep 14 loss 0.2023  val acc  96.5  bal_acc  95.3  macro_f1  94.8  lr 1e-03  77s
+ep 15 loss 0.2163  val acc  97.8  bal_acc  97.7  macro_f1  97.5  lr 1e-03  82s
+ep 16 loss 0.2009  val acc  97.3  bal_acc  96.4  macro_f1  96.1  lr 1e-03  87s
+ep 17 loss 0.1626  val acc  96.9  bal_acc  96.0  macro_f1  95.7  lr 1e-03  92s
+ep 18 loss 0.1472  val acc  95.0  bal_acc  93.2  macro_f1  93.0  lr 1e-03  98s
+ep 19 loss 0.1493  val acc  96.2  bal_acc  95.8  macro_f1  95.3  lr 5e-04  103s
+ep 20 loss 0.1093  val acc  98.7  bal_acc  98.1  macro_f1  97.9  lr 5e-04  108s
+ep 21 loss 0.0902  val acc  99.2  bal_acc  98.5  macro_f1  98.5  lr 5e-04  114s
+ep 22 loss 0.0884  val acc  98.3  bal_acc  95.6  macro_f1  95.2  lr 5e-04  119s
+ep 23 loss 0.0860  val acc  97.7  bal_acc  95.3  macro_f1  95.1  lr 5e-04  124s
+ep 24 loss 0.0841  val acc  98.3  bal_acc  97.8  macro_f1  97.2  lr 5e-04  130s
+ep 25 loss 0.0797  val acc  99.2  bal_acc  98.8  macro_f1  98.6  lr 5e-04  135s
+ep 26 loss 0.0819  val acc  98.8  bal_acc  98.1  macro_f1  97.9  lr 5e-04  141s
+ep 27 loss 0.0785  val acc  98.1  bal_acc  96.2  macro_f1  95.9  lr 5e-04  146s
+ep 28 loss 0.0818  val acc  97.9  bal_acc  95.6  macro_f1  95.4  lr 5e-04  152s
+ep 29 loss 0.1028  val acc  97.8  bal_acc  97.4  macro_f1  97.1  lr 3e-04  158s
+ep 30 loss 0.0659  val acc  98.9  bal_acc  98.2  macro_f1  98.0  lr 3e-04  163s
+ep 31 loss 0.0615  val acc  99.0  bal_acc  98.3  macro_f1  98.3  lr 3e-04  168s
+ep 32 loss 0.0611  val acc  98.9  bal_acc  98.2  macro_f1  98.0  lr 3e-04  175s
+ep 33 loss 0.0549  val acc  98.9  bal_acc  98.3  macro_f1  98.0  lr 1e-04  180s
+early stop (best epoch 25, val macro-F1 98.6)
+[main] best epoch 25
+  VAL  acc  99.2  bal_acc  98.8  macro_f1  98.6
+  TEST acc  98.4  bal_acc  98.5  macro_f1  98.2
