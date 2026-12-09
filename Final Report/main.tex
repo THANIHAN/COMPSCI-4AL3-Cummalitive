@@ -116,7 +116,7 @@ Both models start from the same short-time Fourier transform. We map its power s
 
 \paragraph{How we varied the inputs.} Across experiments we vary the number of MFCCs and the use of delta features for the SVM, the clip length given to the CNN (2 seconds or the first 1 second), and the augmentations. A pitch-only baseline receives only the note's MIDI number, taken from the file name, as a single feature.
 
-\paragraph{Validating librosa.} Our progress-report TA asked whether librosa's features are trustworthy. They involve no learned models, only deterministic signal processing \citep{mcfee2015librosa}, so the risk is in the parameters. We checked them on synthetic signals with known answers. For pure sines at 220, 440, 1000, and 3000\,Hz, the spectral centroid is \todo{x}, the rolloff \todo{x}, and the zero-crossing rate \todo{x}. For white noise, the centroid is \todo{x}\,Hz (expected 4\,kHz) and the zero-crossing rate \todo{x} (expected 0.5). The flatness of white noise is \todo{x}, not the value near 1 we predicted in the progress report: librosa measures flatness on the power spectrum, whose bins for white noise follow an exponential distribution, so the ratio of geometric to arithmetic mean is $e^{-\gamma} \approx 0.56$, where $\gamma$ is Euler's constant. Attack time on synthetic ramps rising over 50, 100, 300 and 600\,ms is measured as \todo{x}, confirming the 32\,ms resolution. librosa's MFCCs match an independent discrete cosine transform of its log-mel spectrogram \todo{x} and correlate \todo{x} with torchaudio's.
+\paragraph{Validating librosa.} Our progress-report TA asked whether librosa's features are trustworthy. They involve no learned models, only deterministic signal processing \citep{mcfee2015librosa}, so the risk is in the parameters. We checked them on synthetic signals with known answers. For pure sines at 220, 440, 1000, and 3000\,Hz, the spectral centroid is within 0.2\,Hz of the sine's frequency, the rolloff is within one frequency bin (7.8\,Hz) above it, and the zero-crossing rate is within 1\% of the expected $2f/f_s$ per sample. For white noise, the centroid is 4,005\,Hz (expected 4,000\,Hz, half the bandwidth) and the zero-crossing rate 0.501 (expected 0.5). The flatness of white noise is 0.561, not the value near 1 we predicted in the progress report. This is still correct: librosa measures flatness on the power spectrum, whose bins for white noise follow an exponential distribution, so the expected ratio of geometric to arithmetic mean is $e^{-\gamma} \approx 0.561$, where $\gamma$ is Euler's constant. Attack time was the one feature with a real error. On synthetic notes whose envelope rises linearly over 50, 100, 300, and 600\,ms, it measures 96, 160, 320, and 608\,ms: accurate for slow attacks, but nearly doubled for fast ones, because the energy is computed over 128\,ms windows that smear a fast onset. This may explain why attack time added little in our ablation. Finally, librosa's MFCCs exactly match an independent discrete cosine transform of its log-mel spectrogram, and correlate at 0.98 with torchaudio's, whose decibel scaling differs slightly.
 
 %=====================================================================
 \section{Implementation}
@@ -129,7 +129,7 @@ We implement five models with librosa, scikit-learn, and PyTorch: a majority-cla
 \begin{equation}
   \frac{1}{2}\lVert \mathbf{w} \rVert^2 + C \sum_{i=1}^{N} w_{y_i} \max\left(0,\, 1 - t_i f(\mathbf{x}_i)\right),
 \end{equation}
-where $t_i \in \{-1, +1\}$ is the binary label and $w_{y_i}$ is inversely proportional to the frequency of class $y_i$, so errors on rare instruments cost more. scikit-learn solves this in its dual form, handling the 19 classes one-vs-one. We grid search $C \in \{0.1, 1, 10, 100\}$ and $\gamma \in \{10^{-3}, 10^{-2}, 10^{-1}, 1/d\}$, where $d$ is the feature dimension, selecting by validation macro-F1. With 10 MFCCs this selected \todo{C, gamma}. For the ensemble we also fit Platt scaling \citep{platt1999probabilistic}, which turns the SVM's decision values into class probabilities.
+where $t_i \in \{-1, +1\}$ is the binary label and $w_{y_i}$ is inversely proportional to the frequency of class $y_i$, so errors on rare instruments cost more. scikit-learn solves this in its dual form, handling the 19 classes one-vs-one. We grid search $C \in \{0.1, 1, 10, 100\}$ and $\gamma \in \{10^{-3}, 10^{-2}, 10^{-1}, 1/d\}$, where $d$ is the feature dimension, selecting by validation macro-F1. With 10 MFCCs this selected $C = 10$ and $\gamma = 1/29 \approx 0.034$, and with deltas $C = 100$ and $\gamma = 1/49$. For the ensemble we also fit Platt scaling \citep{platt1999probabilistic}, which turns the SVM's decision values into class probabilities.
 
 \paragraph{CNN.} Our main model has four convolutional blocks (Table~\ref{tab:cnn}), each a $3 \times 3$ convolution, batch normalization \citep{ioffe2015batchnorm}, ReLU, and $2 \times 2$ max pooling, which halves both the frequency and time resolution. Global average pooling then makes the network independent of clip length, and dropout and a linear layer produce 19 class scores, 393,203 parameters in total. We train it with the class-weighted cross-entropy loss
 \begin{equation}
@@ -181,11 +181,11 @@ where $\hat{p}_{i,c}$ is the softmax output, $C = 19$, and $N_c$ is the number o
     \hline
     \textbf{Model} & \textbf{Acc.} & \textbf{Bal. acc.} & \textbf{Macro-F1} \\
     \hline
-    Majority class          & \todo{} & \todo{} & \todo{} \\
-    Pitch only (SVM)        & \todo{} & \todo{} & \todo{} \\
-    SVM, 20 MFCCs           & \todo{} & \todo{} & \todo{} \\
-    SVM, 10 MFCCs           & \todo{} & \todo{} & \todo{} \\
-    SVM, 10 MFCCs + deltas  & \todo{} & \todo{} & \todo{} \\
+    Majority class          & 11.0 & 5.3 & 1.0 \\
+    Pitch only (SVM)        & 7.7 & 7.3 & 4.4 \\
+    SVM, 20 MFCCs           & 90.6 & 90.8 & 90.4 \\
+    SVM, 10 MFCCs           & 93.9 & 93.7 & 93.9 \\
+    SVM, 10 MFCCs + deltas$^\dagger$ & 94.9 & 95.5 & 95.5 \\
     CNN                     & \todo{} & \todo{} & \todo{} \\
     \quad mean $\pm$ sd, 3 seeds & \todo{} & \todo{} & \todo{} \\
     SVM + CNN ensemble      & \todo{} & \todo{} & \todo{} \\
@@ -196,7 +196,7 @@ where $\hat{p}_{i,c}$ is the softmax output, $C = 19$, and $N_c$ is the number o
     \hline
   \end{tabular}
   \caption{\label{tab:results}
-    Test set results (\%). Unless noted, models use the grouped split, which keeps all clips of an instrument and pitch in the same split.
+    Test set results (\%). Unless noted, models use the grouped split, which keeps all clips of an instrument and pitch in the same split. $^\dagger$Not selected: its validation macro-F1 (95.0) was below that of 10 MFCCs alone (95.5).
   }
 \end{table}
 
