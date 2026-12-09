@@ -49,7 +49,25 @@ def load_cnn(tag):
     return json.load(open(p)) if p.exists() else None
 
 
+@torch.no_grad()
+def class_profiles(classes, y, tr, W, L):
+    """Average log-mel spectrum (over active frames, then clips) of each class's training clips."""
+    model, _ = load_model("main")
+    dev = next(model.parameters()).device
+    prof = np.zeros((len(classes), 64))
+    for i, c in enumerate(classes):
+        idx = tr[y[tr] == c]
+        S = torch.cat([model.logmel(torch.from_numpy(to_float(W[idx[k:k + 256]])).to(dev)).cpu()
+                       for k in range(0, len(idx), 256)]).squeeze(1).numpy()  # (n, 64, T)
+        for s, l in zip(S, L[idx]):
+            prof[i] += s[:, :max(1, l // HOP)].mean(1)
+        prof[i] /= len(idx)
+    return prof
+
+
 def main():
+    import sys
+    figures_only = "--figures-only" in sys.argv   # reuse saved noise results and spectra
     X, y, files = load_meta()
     meta = parse(files)
     tr, va, te = grouped_split(y, files)
@@ -216,11 +234,14 @@ def main():
 
     # ------------------------------------------------------- noise (CNN)
     print("== noise robustness ==")
-    W, L = load_waves()
-    Wte = to_float(W[te])
-    noise = {}
+    if figures_only:
+        saved = json.load(open(RESULTS / "analysis.json"))
+    else:
+        W, L = load_waves()
+        Wte = to_float(W[te])
+    noise = saved["noise"] if figures_only else {}
     for tag in ["main", "noise_aug"]:
-        if not (RESULTS / f"cnn_{tag}.pt").exists():
+        if figures_only or not (RESULTS / f"cnn_{tag}.pt").exists():
             continue
         model, _ = load_model(tag)
         rng = np.random.default_rng(123)       # same noise draws as svm_experiments.py
@@ -234,17 +255,10 @@ def main():
     out["noise"] = noise
 
     # -------------------------------- class-average spectra and distances
-    model, _ = load_model("main")
-    with torch.no_grad():
-        prof = np.zeros((len(classes), 64))
-        for i, c in enumerate(classes):
-            idx = tr[y[tr] == c]
-            dev = next(model.parameters()).device
-            S = torch.cat([model.logmel(torch.from_numpy(to_float(W[idx[k:k + 256]])).to(dev)).cpu()
-                           for k in range(0, len(idx), 256)]).squeeze(1).numpy()  # (n,64,T)
-            for s, l in zip(S, L[idx]):
-                prof[i] += s[:, :max(1, l // HOP)].mean(1)
-            prof[i] /= len(idx)
+    if figures_only:
+        prof = np.load(RESULTS / "class_profiles.npy")
+    else:
+        prof = class_profiles(classes, y, tr, W, L)
     D = np.sqrt(((prof[:, None] - prof[None]) ** 2).sum(-1))
     cm = confusion_matrix(yt, pred_cnn, labels=range(len(classes))).astype(float)
     rate = cm / cm.sum(1, keepdims=True)
@@ -282,7 +296,7 @@ def main():
         ax.imshow(r, cmap="Blues", vmin=0, vmax=100)
         for i in range(len(r)):
             for j in range(len(r)):
-                if c[i, j] and (i != j or r[i, j] < 100):
+                if c[i, j]:
                     ax.text(j, i, f"{c[i, j]}", ha="center", va="center", fontsize=4.2,
                             color="white" if r[i, j] > 55 else INK)
         for b in (3.5, 11.5):
@@ -331,29 +345,35 @@ def main():
             continue
         v = [noise[key][x]["macro_f1"] for x in xs]
         ax.plot(xpos, v, color=col, lw=2, marker=mk, ms=4.5, mec="white", mew=1, label=lab)
-        ax.annotate(f"{v[-1]:.0f}", (xpos[-1], v[-1]), xytext=(5, 0), textcoords="offset points",
-                    va="center", fontsize=7, color=INK)
     ax.set_xticks(xpos, ["clean"] + [f"{s}" for s in SNRS])
     ax.set_xlabel("Test SNR (dB)")
     ax.set_ylabel("Test macro-F1 (%)")
     ax.set_ylim(0, 100)
     ax.yaxis.grid(True, color=GRID, lw=0.5)
     ax.set_axisbelow(True)
-    ax.legend(loc="lower left", handlelength=1.5)
+    ax.legend(loc="upper right", handlelength=1.5)
     fig.savefig(FIGS / "noise.pdf")
     plt.close(fig)
 
-    # 4. Spectral distance vs confusion
+    # 4. Spectral distance vs confusion, both models
     fig, ax = plt.subplots(figsize=(3.1, 2.2))
-    same = np.array([FAMILY[classes[i]] == FAMILY[classes[j]] for i, j in zip(*iu)])
-    ax.scatter(D[iu][~same], 100 * sym[iu][~same] / 2, s=12, color=ORANGE, alpha=0.8,
-               edgecolor="white", lw=0.4, label="Different family")
-    ax.scatter(D[iu][same], 100 * sym[iu][same] / 2, s=12, color=BLUE, alpha=0.9,
-               edgecolor="white", lw=0.4, label="Same family")
+    sym_s = rate_s + rate_s.T
+    d = D[iu]
+    for vals, lab, col, mk in [(sym_s[iu], f"SVM ($\\rho$ = {rho_s:.2f})", ORANGE, "s"),
+                               (sym[iu], f"CNN ($\\rho$ = {rho:.2f})", BLUE, "o")]:
+        nz = vals > 0
+        ax.scatter(d[nz], 50 * vals[nz], s=14, marker=mk, color=col, edgecolor="white", lw=0.5,
+                   label=lab, zorder=3)
+    ax.scatter(d[(sym_s[iu] == 0) & (sym[iu] == 0)], np.zeros(((sym_s[iu] == 0) & (sym[iu] == 0)).sum()),
+               s=6, color=INK2, alpha=0.4, lw=0, label="Never confused", zorder=2)
     for i, j in zip(*iu):
-        if sym[i, j] / 2 > 0.035:
-            ax.annotate(f"{PRETTY[classes[i]]}–{PRETTY[classes[j]].lower()}", (D[i, j], 50 * sym[i, j]),
-                        xytext=(4, 0), textcoords="offset points", fontsize=5.5, va="center")
+        name = f"{PRETTY[classes[i]]}/{PRETTY[classes[j]].lower()}"
+        if sym_s[i, j] / 2 > 0.03:      # SVM's most-confused pairs
+            ax.annotate(name, (D[i, j], 50 * sym_s[i, j]), xytext=(4, 0),
+                        textcoords="offset points", fontsize=5.5, va="center")
+        if sym[i, j] / 2 > 0.02:        # CNN's most-confused pairs
+            ax.annotate(name, (D[i, j], 50 * sym[i, j]), xytext=(4, -5),
+                        textcoords="offset points", fontsize=5.5, va="center")
     ax.set_xlabel("Distance between class-average log-mel spectra")
     ax.set_ylabel("Mean pairwise\nconfusion rate (%)")
     ax.yaxis.grid(True, color=GRID, lw=0.5)
@@ -377,7 +397,8 @@ def main():
     ax.set_ylim(0, 100)
     ax.yaxis.grid(True, color=GRID, lw=0.5)
     ax.set_axisbelow(True)
-    ax.legend(loc="lower right", ncol=3, handlelength=1.5, columnspacing=0.8)
+    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=3, handlelength=1.5,
+              columnspacing=0.8)
     fig.savefig(FIGS / "octave.pdf")
     plt.close(fig)
 
@@ -397,7 +418,8 @@ def main():
     ax.set_ylim(60, 100)
     ax.yaxis.grid(True, color=GRID, lw=0.5)
     ax.set_axisbelow(True)
-    ax.legend(loc="lower right", ncol=2, handlelength=1.5, columnspacing=0.8)
+    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, handlelength=1.5,
+              columnspacing=0.8)
     fig.savefig(FIGS / "curves.pdf")
     plt.close(fig)
     print("figures written to", FIGS)
